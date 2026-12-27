@@ -67,10 +67,11 @@ func (b *LogBuffer) Append(text string, isStderr bool) []int {
 	// Trim to max
 	if len(b.Lines) > MaxLogLines {
 		excess := len(b.Lines) - MaxLogLines
-		// Copy to new slice to release old backing array memory
-		newLines := make([]LogLine, MaxLogLines)
-		copy(newLines, b.Lines[excess:])
-		b.Lines = newLines
+		// Advance the window instead of copying it on every append. Clearing
+		// the dropped entries releases their strings now; the array itself is
+		// replaced when append runs out of capacity (about every 1,250 lines).
+		clear(b.Lines[:excess])
+		b.Lines = b.Lines[excess:]
 		b.ScrollPos -= excess
 		if b.ScrollPos < 0 {
 			b.ScrollPos = 0
@@ -162,6 +163,17 @@ func (b *LogBuffer) Snapshot() (lines []LogLine, scrollPos int, follow bool) {
 	return cp, b.ScrollPos, b.Follow
 }
 
+// SnapshotFrom returns a copy of at most max lines starting at start.
+func (b *LogBuffer) SnapshotFrom(start, max int) []LogLine {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if start < 0 || start >= len(b.Lines) || max <= 0 {
+		return nil
+	}
+	end := min(start+max, len(b.Lines))
+	return append([]LogLine(nil), b.Lines[start:end]...)
+}
+
 // GetLine returns the text of a line at the given index, or "" if out of range.
 func (b *LogBuffer) GetLine(idx int) (LogLine, bool) {
 	b.mu.Lock()
@@ -221,6 +233,10 @@ var (
 )
 
 func sanitizeLine(s string) string {
+	// Every pattern below needs an escape character.
+	if strings.IndexByte(s, '\x1b') < 0 {
+		return strings.ReplaceAll(s, "\r", "")
+	}
 	s = csiControlRe.ReplaceAllString(s, "")
 	s = oscRe.ReplaceAllString(s, "")
 	s = strings.ReplaceAll(s, "\r", "")
@@ -230,5 +246,8 @@ func sanitizeLine(s string) string {
 
 // StripAnsi removes all ANSI escape codes from a string.
 func StripAnsi(s string) string {
+	if strings.IndexByte(s, 0x1b) < 0 {
+		return s
+	}
 	return ansiRe.ReplaceAllString(s, "")
 }

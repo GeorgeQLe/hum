@@ -22,10 +22,19 @@ type visualLine struct {
 // computeVisualLines pre-computes the wrapped lines visible in the current view.
 // If filter is non-nil, only lines matching the filter are included.
 func computeVisualLines(logBuf *process.LogBuffer, scrollPos, viewHeight, contentWidth int, filter *FilterMode) []visualLine {
-	lines, _, _ := logBuf.Snapshot()
+	if scrollPos < 0 {
+		scrollPos = 0
+	}
+	// Every unfiltered line fills at least one row, so viewHeight lines are
+	// enough. A filter can skip lines, so it needs the rest of the buffer.
+	limit := viewHeight
+	if filter != nil && filter.regex != nil {
+		limit = process.MaxLogLines
+	}
+	lines := logBuf.SnapshotFrom(scrollPos, limit)
 	var result []visualLine
 
-	for i := scrollPos; i < len(lines) && len(result) < viewHeight; i++ {
+	for i := 0; i < len(lines) && len(result) < viewHeight; i++ {
 		// Apply filter if active
 		if filter != nil && filter.regex != nil {
 			stripped := process.StripAnsi(lines[i].Text)
@@ -44,7 +53,7 @@ func computeVisualLines(logBuf *process.LogBuffer, scrollPos, viewHeight, conten
 			}
 			result = append(result, visualLine{
 				text:      w,
-				lineIdx:   i,
+				lineIdx:   scrollPos + i,
 				isStderr:  lines[i].IsStderr,
 				timestamp: lines[i].Timestamp,
 			})
