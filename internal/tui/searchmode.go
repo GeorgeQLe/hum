@@ -84,51 +84,44 @@ func (sm *SearchMode) currentMatch() *SearchMatch {
 	return &sm.matches[sm.matchIdx]
 }
 
-// highlightSearch applies search highlighting to a log line.
-func (m *Model) highlightSearch(line string, lineIdx int) string {
+// highlightSearch returns the row's text with search matches highlighted.
+// Matches are found in the whole log line, so one that is split by wrapping is
+// highlighted on both rows.
+func (m *Model) highlightSearch(vl visualLine) string {
 	sm := m.searchMode
-	if sm == nil || sm.regex == nil || len(sm.matches) == 0 {
-		return line
+	if sm == nil || sm.regex == nil {
+		return vl.text
 	}
 
-	// Find matches on this line
-	var lineMatches []SearchMatch
-	for _, match := range sm.matches {
-		if match.LineIdx == lineIdx {
-			lineMatches = append(lineMatches, match)
-		}
-	}
-	if len(lineMatches) == 0 {
-		return line
-	}
-
-	stripped := process.StripAnsi(line)
+	stripped := process.StripAnsi(vl.text)
+	rowEnd := vl.offset + len(stripped)
+	current := sm.currentMatch()
 	var result strings.Builder
 	lastEnd := 0
+	found := false
 
-	for _, match := range lineMatches {
-		if match.Start > lastEnd {
-			result.WriteString(stripped[lastEnd:match.Start])
+	for _, loc := range sm.regex.FindAllStringIndex(vl.line, -1) {
+		start := max(loc[0], vl.offset) - vl.offset
+		end := min(loc[1], rowEnd) - vl.offset
+		if start >= end {
+			continue // on another row
 		}
+		found = true
+		result.WriteString(stripped[lastEnd:start])
 
-		isCurrent := sm.matchIdx >= 0 &&
-			sm.matches[sm.matchIdx].LineIdx == lineIdx &&
-			sm.matches[sm.matchIdx].Start == match.Start
-
-		matchText := stripped[match.Start:match.End]
-		if isCurrent {
+		if current != nil && current.LineIdx == vl.lineIdx && current.Start == loc[0] {
 			// Magenta background for current match
-			result.WriteString("\x1b[45m\x1b[37m" + matchText + "\x1b[0m")
+			result.WriteString("\x1b[45m\x1b[37m")
 		} else {
 			// Yellow background for other matches
-			result.WriteString("\x1b[43m\x1b[30m" + matchText + "\x1b[0m")
+			result.WriteString("\x1b[43m\x1b[30m")
 		}
-		lastEnd = match.End
+		result.WriteString(stripped[start:end] + "\x1b[0m")
+		lastEnd = end
 	}
-
-	if lastEnd < len(stripped) {
-		result.WriteString(stripped[lastEnd:])
+	if !found {
+		return vl.text
 	}
-
+	result.WriteString(stripped[lastEnd:])
 	return result.String()
 }

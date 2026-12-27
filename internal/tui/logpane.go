@@ -14,7 +14,9 @@ import (
 // which may be one of several wrapped segments from a single LogLine.
 type visualLine struct {
 	text      string
-	lineIdx   int // original log line index (for search highlighting)
+	lineIdx   int    // original log line index (for search highlighting)
+	line      string // whole log line without ANSI codes
+	offset    int    // where text starts in line, in bytes
 	isStderr  bool
 	timestamp time.Time
 }
@@ -38,6 +40,8 @@ func computeVisualLines(logBuf *process.LogBuffer, scrollPos, viewHeight, conten
 		if len(wrapped) == 0 {
 			wrapped = []string{""}
 		}
+		plain := process.StripAnsi(lines[i].Text)
+		offset := 0
 		for _, w := range wrapped {
 			if len(result) >= viewHeight {
 				break
@@ -47,7 +51,10 @@ func computeVisualLines(logBuf *process.LogBuffer, scrollPos, viewHeight, conten
 				lineIdx:   i,
 				isStderr:  lines[i].IsStderr,
 				timestamp: lines[i].Timestamp,
+				line:      plain,
+				offset:    offset,
 			})
+			offset += len(process.StripAnsi(w))
 		}
 	}
 	return result
@@ -152,7 +159,7 @@ func renderLogRow(m *Model, rowIdx, width int) string {
 
 		// Apply search highlighting
 		if m.searchMode != nil && m.searchMode.pattern != "" {
-			text = m.highlightSearch(text, vl.lineIdx)
+			text = m.highlightSearch(vl)
 		}
 
 		// Prepend timestamp if enabled (only for first wrapped line of a log entry)
