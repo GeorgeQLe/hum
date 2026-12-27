@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -26,8 +27,16 @@ const (
 	StatusStopping Status = "stopping"
 	StatusCrashed  Status = "crashed"
 
-	stopTimeout     = 5 * time.Second
+	stopTimeout      = 5 * time.Second
 	eventChannelSize = 8192
+
+	// maxOutputLine is how much of one line of output is read. The rest of a
+	// longer line is skipped.
+	maxOutputLine = 1024 * 1024
+
+	// outputGracePeriod is how long to keep reading after a process exits,
+	// in case something it started still holds its output open.
+	outputGracePeriod = 500 * time.Millisecond
 )
 
 // Entry tracks a managed process and its metadata.
@@ -257,20 +266,13 @@ func (m *Manager) Start(name, command, dir string, env map[string]string) error 
 	// Set process group so we can kill the entire group
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		m.mu.Lock()
-		delete(m.Entries, name)
-		m.mu.Unlock()
-		return fmt.Errorf("stdout pipe: %w", err)
-	}
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		m.mu.Lock()
-		delete(m.Entries, name)
-		m.mu.Unlock()
-		return fmt.Errorf("stderr pipe: %w", err)
-	}
+	// Copying through these pipes lets cmd.Wait return only after all output
+	// has been read (or the grace period is over).
+	stdout, stdoutWriter := io.Pipe()
+	stderr, stderrWriter := io.Pipe()
+	cmd.Stdout = stdoutWriter
+	cmd.Stderr = stderrWriter
+	cmd.WaitDelay = outputGracePeriod
 
 	if err := cmd.Start(); err != nil {
 		m.mu.Lock()
@@ -312,13 +314,19 @@ func (m *Manager) Start(name, command, dir string, env map[string]string) error 
 		Message: fmt.Sprintf("Started %s (PID %d)", name, cmd.Process.Pid),
 	})
 
+	var readers sync.WaitGroup
+	readers.Add(2)
 	// Read stdout in background
 	go func() {
+		defer readers.Done()
+		defer stdout.Close()
 		defer panicutil.Recover("stdout reader")
 		m.readOutput(name, stdout, false)
 	}()
 	// Read stderr in background
 	go func() {
+		defer readers.Done()
+		defer stderr.Close()
 		defer panicutil.Recover("stderr reader")
 		m.readOutput(name, stderr, true)
 	}()
@@ -340,6 +348,9 @@ func (m *Manager) Start(name, command, dir string, env map[string]string) error 
 		}()
 
 		err := cmd.Wait()
+		stdoutWriter.Close()
+		stderrWriter.Close()
+		readers.Wait() // log the last output before the exit message
 		entry.mu.Lock()
 		wasStopping := entry.Status == StatusStopping
 		exitCode := -1
@@ -611,7 +622,28 @@ func getProcessCommand(pid int) string {
 	return strings.TrimSpace(string(out))
 }
 
-func (m *Manager) readOutput(name string, r interface{ Read([]byte) (int, error) }, isStderr bool) {
+// readLine returns the next line without its line ending. Only the first
+// maxOutputLine bytes of a longer line are kept. ok is false at the end.
+func readLine(r *bufio.Reader) (line string, ok bool) {
+	var buf []byte
+	for {
+		part, err := r.ReadSlice('\n')
+		if keep := maxOutputLine - len(buf); len(part) > keep {
+			buf = append(buf, part[:keep]...)
+		} else {
+			buf = append(buf, part...)
+		}
+		if err == bufio.ErrBufferFull {
+			continue
+		}
+		if err != nil && len(buf) == 0 {
+			return "", false
+		}
+		return strings.TrimSuffix(strings.TrimSuffix(string(buf), "\n"), "\r"), true
+	}
+}
+
+func (m *Manager) readOutput(name string, r io.Reader, isStderr bool) {
 	logBuf := m.GetLogBuffer(name)
 	evtType := EventOutput
 	if isStderr {
@@ -620,10 +652,12 @@ func (m *Manager) readOutput(name string, r interface{ Read([]byte) (int, error)
 
 	errBuf := m.GetErrorBuffer(name)
 
-	scanner := bufio.NewScanner(r)
-	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
-	for scanner.Scan() {
-		text := scanner.Text()
+	reader := bufio.NewReaderSize(r, 64*1024)
+	for {
+		text, ok := readLine(reader)
+		if !ok {
+			return
+		}
 		indices := logBuf.Append(text+"\n", isStderr)
 		m.sendEvent(ProcessEvent{
 			AppName: name,
