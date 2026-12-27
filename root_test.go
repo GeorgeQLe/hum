@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/georgele/hum/internal/xdg"
+	"github.com/GeorgeQLe/hum/internal/xdg"
 )
 
 func TestCrashLogLocation(t *testing.T) {

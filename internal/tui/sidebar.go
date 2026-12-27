@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/georgele/hum/internal/health"
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/health"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 const systemName = "humrun"

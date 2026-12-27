@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/georgele/hum/internal/vault/keychain"
+	"github.com/GeorgeQLe/hum/internal/vault/keychain"
 )
 
 // ResolveEnv returns the final environment map for an app.

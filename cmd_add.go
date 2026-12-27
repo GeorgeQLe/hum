@@ -9,9 +9,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/georgele/hum/internal/config"
-	"github.com/georgele/hum/internal/ipc"
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/ipc"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 func newAddCmd() *cobra.Command {

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 func TestStartSingleApp(t *testing.T) {

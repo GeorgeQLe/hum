@@ -7,8 +7,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/georgele/hum/internal/api"
-	"github.com/georgele/hum/internal/ipc"
+	"github.com/GeorgeQLe/hum/internal/api"
+	"github.com/GeorgeQLe/hum/internal/ipc"
 )
 
 func newStartCmd() *cobra.Command {

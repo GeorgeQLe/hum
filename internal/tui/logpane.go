@@ -6,7 +6,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/process"
 	"github.com/mattn/go-runewidth"
 )
 

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/georgele/hum/internal/panicutil"
+	"github.com/GeorgeQLe/hum/internal/panicutil"
 )
 
 // Server is the HTTP API server embedded in the humrun process.

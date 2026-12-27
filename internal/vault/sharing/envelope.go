@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/georgele/hum/internal/vault/crypto"
+	"github.com/GeorgeQLe/hum/internal/vault/crypto"
 	"golang.org/x/crypto/hkdf"
 )
 

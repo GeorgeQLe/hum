@@ -3,7 +3,7 @@ package main
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/georgele/hum/internal/dev"
+	"github.com/GeorgeQLe/hum/internal/dev"
 )
 
 func newDevCmd() *cobra.Command {

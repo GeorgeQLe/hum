@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 // SearchMode holds the state for log search.

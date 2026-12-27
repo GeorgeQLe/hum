@@ -8,8 +8,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/georgele/hum/internal/config"
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 // testModel creates a minimal Model for testing with the given apps.

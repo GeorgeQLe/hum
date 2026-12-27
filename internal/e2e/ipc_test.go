@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/georgele/hum/internal/ipc"
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/ipc"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 // ipcTestEnv holds the components for IPC integration tests.

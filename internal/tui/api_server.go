@@ -8,9 +8,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/georgele/hum/internal/api"
-	"github.com/georgele/hum/internal/config"
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/api"
+	"github.com/GeorgeQLe/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 // startAPIServer creates and starts the HTTP API server, wiring it to the model's data.

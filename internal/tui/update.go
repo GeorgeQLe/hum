@@ -8,8 +8,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/georgele/hum/internal/ipc"
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/ipc"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 // Update implements tea.Model.

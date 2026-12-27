@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/georgele/hum/internal/ipc"
-	"github.com/georgele/hum/internal/process"
-	"github.com/georgele/hum/internal/xdg"
+	"github.com/GeorgeQLe/hum/internal/ipc"
+	"github.com/GeorgeQLe/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/xdg"
 )
 
 const (

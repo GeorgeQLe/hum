@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/georgele/hum/internal/server/auth"
+	"github.com/GeorgeQLe/hum/internal/server/auth"
 )
 
 // Config holds server configuration.

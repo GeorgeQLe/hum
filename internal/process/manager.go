@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/georgele/hum/internal/panicutil"
+	"github.com/GeorgeQLe/hum/internal/panicutil"
 )
 
 // Status represents the lifecycle state of a managed process.

@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/georgele/hum/internal/panicutil"
+	"github.com/GeorgeQLe/hum/internal/panicutil"
 )
 
 // Watcher watches apps.json for changes and notifies via a channel.

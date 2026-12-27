@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/georgele/hum/internal/panicutil"
-	"github.com/georgele/hum/internal/xdg"
+	"github.com/GeorgeQLe/hum/internal/panicutil"
+	"github.com/GeorgeQLe/hum/internal/xdg"
 )
 
 // socketDir returns the directory for IPC sockets, using a user-private

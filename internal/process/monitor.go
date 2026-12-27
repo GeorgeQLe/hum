@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/georgele/hum/internal/panicutil"
+	"github.com/GeorgeQLe/hum/internal/panicutil"
 )
 
 const (

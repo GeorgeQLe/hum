@@ -32,16 +32,16 @@ linters-settings:
       - (*os/exec.Cmd).Wait
       - crypto/rand.Read
       # Process manager: fire-and-forget by design in TUI/IPC contexts
-      - (*github.com/georgele/hum/internal/process.Manager).Start
-      - (*github.com/georgele/hum/internal/process.Manager).Stop
-      - (*github.com/georgele/hum/internal/process.Manager).Restart
-      - github.com/georgele/hum/internal/process.SendNotification
-      - github.com/georgele/hum/internal/process.KillExternalProcess
-      - github.com/georgele/hum/internal/api.WritePIDFile
-      - github.com/georgele/hum/internal/state.SaveSession
+      - (*github.com/GeorgeQLe/hum/internal/process.Manager).Start
+      - (*github.com/GeorgeQLe/hum/internal/process.Manager).Stop
+      - (*github.com/GeorgeQLe/hum/internal/process.Manager).Restart
+      - github.com/GeorgeQLe/hum/internal/process.SendNotification
+      - github.com/GeorgeQLe/hum/internal/process.KillExternalProcess
+      - github.com/GeorgeQLe/hum/internal/api.WritePIDFile
+      - github.com/GeorgeQLe/hum/internal/state.SaveSession
       # Best-effort cleanup/shutdown
       - (*net/http.Server).Shutdown
-      - (*github.com/georgele/hum/internal/ipc.Client).BuildError
+      - (*github.com/GeorgeQLe/hum/internal/ipc.Client).BuildError
   govet:
     disable:
       - shadow

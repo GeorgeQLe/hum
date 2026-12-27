@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/georgele/hum/internal/vault/crypto"
+	"github.com/GeorgeQLe/hum/internal/vault/crypto"
 )
 
 func TestRotationHistoryCapped(t *testing.T) {

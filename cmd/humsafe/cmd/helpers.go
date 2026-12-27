@@ -9,8 +9,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/georgele/hum/internal/vault"
-	"github.com/georgele/hum/internal/vault/keychain"
+	"github.com/GeorgeQLe/hum/internal/vault"
+	"github.com/GeorgeQLe/hum/internal/vault/keychain"
 	"golang.org/x/term"
 )
 
