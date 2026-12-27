@@ -658,17 +658,6 @@ func TestCommandKeypress(t *testing.T) {
 			t.Error("expected focusSidebar after tab with empty input")
 		}
 	})
-
-	t.Run("/ with empty input enters search mode", func(t *testing.T) {
-		m := testModel()
-		m.cmdInput = ""
-
-		result, _ := m.handleCommandKeypress(keyMsg("/"))
-		rm := result.(Model)
-		if rm.searchMode == nil {
-			t.Error("expected searchMode to be set after /")
-		}
-	})
 }
 
 func TestNavigateHistory(t *testing.T) {
@@ -857,13 +846,17 @@ func TestRecalcLayout(t *testing.T) {
 }
 
 func TestSearchModeEntryExit(t *testing.T) {
-	t.Run("/ enters search mode", func(t *testing.T) {
+	t.Run("slash enters search and subsequent input edits the query", func(t *testing.T) {
 		m := testModel()
-		m.cmdInput = ""
-		result, _ := m.handleCommandKeypress(keyMsg("/"))
-		rm := result.(Model)
-		if rm.searchMode == nil {
-			t.Error("expected searchMode after /")
+		result, _ := m.handleKeypress(keyMsg("/"))
+		m = result.(Model)
+		if m.searchMode == nil {
+			t.Fatal("expected slash to start search")
+		}
+		result, _ = m.handleKeypress(keyMsg("x"))
+		m = result.(Model)
+		if m.searchMode == nil || m.searchMode.pattern != "x" || m.cmdInput != "" {
+			t.Error("expected input to edit the query and leave the command empty")
 		}
 	})
 
@@ -889,21 +882,18 @@ func TestSearchModeEntryExit(t *testing.T) {
 }
 
 func TestModeTransitions(t *testing.T) {
-	t.Run("search mode blocks question mode", func(t *testing.T) {
+	t.Run("slash answers an active question instead of opening search", func(t *testing.T) {
 		m := testModel()
-		m.searchMode = newSearchMode()
-		// In search mode, keypress should go to search handler not question
-		if m.questionMode != nil {
-			t.Error("modes should not overlap")
-		}
-	})
-
-	t.Run("question mode blocks search", func(t *testing.T) {
-		m := testModel()
-		m.questionMode = &QuestionMode{Prompt: "test: ", callback: func(string) {}}
-		// Verify question mode active, search not
+		var answer string
+		m.askQuestion("path: ", func(value string) { answer = value })
+		result, _ := m.handleKeypress(keyMsg("/"))
+		m = result.(Model)
 		if m.searchMode != nil {
-			t.Error("modes should not overlap")
+			t.Fatal("slash opened search during a question")
+		}
+		m.handleKeypress(keyMsg("enter"))
+		if answer != "/" {
+			t.Errorf("expected the prompt to receive the slash, got %q", answer)
 		}
 	})
 
