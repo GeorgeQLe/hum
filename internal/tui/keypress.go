@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -302,19 +303,20 @@ func (m Model) handleSearchKeypress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.searchMode = nil
 		return m, nil
 
-	case isRune(msg, 'n'):
+	case isCtrl(msg, "n"), msg.Type == tea.KeyDown:
 		m.searchMode.navigate(1)
 		m.scrollToSearchMatch()
 		return m, nil
 
-	case isRune(msg, 'N'):
+	case isCtrl(msg, "p"), msg.Type == tea.KeyUp:
 		m.searchMode.navigate(-1)
 		m.scrollToSearchMatch()
 		return m, nil
 
 	case isKey(msg, "backspace"):
 		if len(m.searchMode.pattern) > 0 {
-			m.searchMode.pattern = m.searchMode.pattern[:len(m.searchMode.pattern)-1]
+			_, size := utf8.DecodeLastRuneInString(m.searchMode.pattern)
+			m.searchMode.pattern = m.searchMode.pattern[:len(m.searchMode.pattern)-size]
 			logBuf := m.procManager.GetLogBuffer(m.getSelectedBufName())
 			m.searchMode.updateMatches(logBuf)
 		}

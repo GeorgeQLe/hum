@@ -170,9 +170,9 @@ Commands accept `@group` targets (e.g., `start @frontend`, `stop @backend`).
 
 | Key       | Action                        |
 | --------- | ----------------------------- |
-| `n`       | Jump to next match            |
-| `N`       | Jump to previous match        |
-| `Enter`   | Exit search (keep highlights) |
+| `Ctrl+N` or `Down` | Jump to next match            |
+| `Ctrl+P` or `Up` | Jump to previous match        |
+| `Enter`   | Exit search                   |
 | `Esc`     | Exit search                   |
 | `Ctrl+U`  | Clear search pattern          |
 
@@ -496,7 +496,7 @@ Press `/` or `Ctrl+F` (when command line is empty) to search the current log buf
 
 - Type the text to find. It is matched literally; to use a regex, use [filter mode](#filtering)
 - Matches are highlighted in yellow, current match in magenta
-- Press `n` to jump to next match, `N` for previous
+- Press `Ctrl+N` or `Down` for the next match and `Ctrl+P` or `Up` for the previous match. Letters including `n` and `N` are part of the query.
 - Press `Enter` or `Esc` to exit search mode
 
 The search is case-insensitive and updates as you type.
