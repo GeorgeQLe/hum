@@ -1,11 +1,13 @@
 package process
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"os/exec"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -16,15 +18,37 @@ type PortOwnerInfo struct {
 	User    string
 }
 
-// IsPortFree checks if a TCP port is available on localhost.
+// IsPortFree checks if a TCP port is available on localhost, over both IPv4
+// and IPv6.
 func IsPortFree(port int) bool {
-	addr := fmt.Sprintf("127.0.0.1:%d", port)
-	ln, err := net.Listen("tcp", addr)
+	p := strconv.Itoa(port)
+	ln, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", p))
 	if err != nil {
 		return false
 	}
 	ln.Close()
-	return true
+	// Other errors here mean that this machine has no IPv6.
+	ln, err = net.Listen("tcp", net.JoinHostPort("::1", p))
+	if errors.Is(err, syscall.EADDRINUSE) {
+		return false
+	}
+	if err == nil {
+		ln.Close()
+	}
+	// macOS lets a program listen on 127.0.0.1 while another one listens on
+	// all addresses, so also check whether anything answers.
+	return !answers("127.0.0.1", p) && !answers("::1", p)
+}
+
+// answers reports whether something accepts connections on host:port.
+func answers(host, port string) bool {
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort(host, port), 200*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	defer conn.Close()
+	// A socket can connect to itself when its own port was picked at random.
+	return conn.LocalAddr().String() != conn.RemoteAddr().String()
 }
 
 // GetPortOwnerInfo uses lsof to identify what process is listening on a port.
