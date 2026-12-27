@@ -1,6 +1,11 @@
-# humrun
+# hum
 
-A terminal UI for managing multiple local dev servers from a single pane.
+A terminal UI for managing multiple local dev servers from a single pane. This repository builds two programs:
+
+- **`humrun`** runs your dev servers and shows their logs.
+- **`humsafe`** keeps environment variables in an encrypted file and can pass them to humrun. See [humsafe](#humsafe--encrypted-secrets-manager).
+
+**Status:** humrun and the local humsafe commands work today. humsafe's server features (`share`, `login`, `serve`) are **not available yet**. There are no prebuilt releases yet, so you build from source. Runs on macOS and Linux.
 
 ![Go](https://img.shields.io/badge/go-%3E%3D1.24-00ADD8)
 
@@ -10,29 +15,40 @@ humrun reads app definitions from `apps.json` at the project root and presents a
 
 ## Installation
 
-### Quick install
+You need [Go](https://go.dev/dl/) 1.24 or later.
 
 ```sh
+git clone https://github.com/GeorgeQLe/hum.git
+cd hum
 bash install.sh
 ```
 
-This builds the binary with `go build` and installs it to `~/.local/bin/humrun`. Your shell PATH is updated automatically.
+This builds `humrun` and installs it to `~/.local/bin/humrun`. If that folder is not on your PATH, the script adds it to your shell profile; open a new terminal afterwards.
 
-### Manual build
-
-```sh
-make build
-cp humrun ~/.local/bin/   # or anywhere on your PATH
-```
-
-### From source
-
-```sh
-go build -o humrun .
-./humrun
-```
+To build without installing, run `make build` and use `./humrun`.
 
 **Uninstall:** `rm ~/.local/bin/humrun`
+
+## Quick start
+
+In your project's folder, create `apps.json`. This example needs only Python 3:
+
+```json
+[
+  {
+    "name": "web",
+    "dir": ".",
+    "command": "python3 -u -m http.server 8123 --bind 127.0.0.1",
+    "ports": [8123]
+  }
+]
+```
+
+Then run `humrun` in the same folder. Type `start web` and press Enter, then open http://127.0.0.1:8123 in a browser: the request appears in the log pane. Type `quit` and press Enter to stop everything.
+
+`humrun --start-all` starts all your apps right away. `Tab` switches between the command line and the app list, where `Up` and `Down` choose whose log is shown.
+
+For JavaScript projects, `humrun scan --write` finds apps with a `dev` script and writes `apps.json` for you.
 
 ## Claude Code Integration
 
@@ -478,7 +494,7 @@ humrun also watches `apps.json` for external changes and reloads automatically.
 
 Press `/` or `Ctrl+F` (when command line is empty) to search the current log buffer:
 
-- Type your search pattern (supports regex)
+- Type the text to find. It is matched literally; to use a regex, use [filter mode](#filtering)
 - Matches are highlighted in yellow, current match in magenta
 - Press `n` to jump to next match, `N` for previous
 - Press `Enter` or `Esc` to exit search mode
@@ -507,6 +523,12 @@ The e2e suite lives in `internal/e2e/` behind a `//go:build e2e` tag so it never
 humsafe is a local-first encrypted environment variable manager that integrates with humrun. Secrets are encrypted with AES-256-GCM using an Argon2id-derived key and stored in a `.humsafe/` directory.
 
 ### Quick Start
+
+`install.sh` does not install humsafe. Build it from the repository folder:
+
+```sh
+go build -o ~/.local/bin/humsafe ./cmd/humsafe
+```
 
 ```sh
 # Initialize a vault in your project
@@ -628,15 +650,15 @@ humsafe browse       # TUI vault explorer with 4-view navigation
 | `browse` | Interactive TUI vault explorer |
 | `user` | Manage team members (add/list/remove/role) |
 | `audit` | View audit log |
-| `share` | Create a one-time share link (requires server) |
-| `login` | Authenticate with server (**experimental** — not yet functional) |
-| `serve` | Start the server (**experimental** — not yet functional) |
+| `share` | Create a one-time share link (**not available yet** — needs the server) |
+| `login` | Authenticate with server (**not available yet**) |
+| `serve` | Start the server (**not available yet** — it starts, but every API request returns "not implemented") |
 
 ### Security
 
 - **Encryption:** AES-256-GCM with Argon2id key derivation. Vault files are safe to commit to git.
 - **Backup permissions:** Backup archives are created with `0600` permissions (owner-only read/write). Restore limits extracted file sizes to 100 MB each to prevent decompression bombs.
 - **Password requirements:** Minimum 8 characters enforced during vault init and password change.
-- **Share safety:** The `share` command blocks non-localhost HTTP servers by default. Use `--insecure` to override. Share expiry is capped at 7 days.
+- **Share safety:** (applies once the server is available) The `share` command blocks non-localhost HTTP servers by default. Use `--insecure` to override. Share expiry is capped at 7 days.
 - **Server JWT:** The `serve` command generates a random JWT secret if none is provided via `--jwt-secret`. Tokens will not survive server restarts unless a stable secret is configured.
 - **Memory hygiene:** Password byte slices are zeroed after conversion to string to minimize exposure window.
