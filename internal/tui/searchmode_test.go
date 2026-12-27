@@ -3,8 +3,6 @@ package tui
 import (
 	"strings"
 	"testing"
-
-	"github.com/georgele/hum/internal/process"
 )
 
 // highlighted returns the text drawn with a search background on each row.
@@ -35,7 +33,7 @@ func TestHighlightSearchOnWrappedLines(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m := testModel()
-			buf := process.NewLogBuffer()
+			buf := m.procManager.GetLogBuffer(m.getSelectedBufName())
 			buf.Append(tc.line+"\n", false)
 			m.searchMode = newSearchMode()
 			m.searchMode.pattern = "needle"
@@ -57,7 +55,7 @@ func TestHighlightSearchOnWrappedLines(t *testing.T) {
 // a different, shorter line by the time it is drawn.
 func TestHighlightSearchAfterLogChanged(t *testing.T) {
 	m := testModel()
-	buf := process.NewLogBuffer()
+	buf := m.procManager.GetLogBuffer(m.getSelectedBufName())
 	buf.Append(strings.Repeat("x", 60)+" needle\n", false)
 	m.searchMode = newSearchMode()
 	m.searchMode.pattern = "needle"
