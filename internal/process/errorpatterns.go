@@ -1,6 +1,9 @@
 package process
 
-import "regexp"
+import (
+	"regexp"
+	"strings"
+)
 
 // ExclusionPatterns matches lines that should NOT be flagged as errors
 // even if they match an error trigger pattern (false positive suppression).
@@ -44,6 +47,13 @@ func NewErrorDetector() *ErrorDetector {
 func (d *ErrorDetector) IsError(line string) bool {
 	stripped := StripAnsi(line)
 
+	// Most lines contain none of the words the triggers need, so skip the
+	// regexes unless the line is red.
+	if !mayMatchTrigger(stripped) &&
+		(strings.IndexByte(line, '\x1b') < 0 || !d.redAnsi.MatchString(line)) {
+		return false
+	}
+
 	// Check exclusions first — if any match, suppress
 	for _, ex := range d.exclusions {
 		if ex.MatchString(stripped) {
@@ -60,4 +70,29 @@ func (d *ErrorDetector) IsError(line string) bool {
 
 	// Check red ANSI coloring on original line
 	return d.redAnsi.MatchString(line)
+}
+
+// triggerWords holds, in lower case, a word every keyword trigger in
+// ErrorPatterns contains. Keep it in step with ErrorPatterns.
+var triggerWords = [...]string{"error", "exception", "failed", "fatal"}
+
+// mayMatchTrigger reports whether a line could match ErrorPatterns.
+// It can say yes to a line that does not match, but never no to one that does.
+func mayMatchTrigger(s string) bool {
+	for i := 0; i < len(s); i++ {
+		switch s[i] | 0x20 {
+		case 'a': // stack frames: "at" and then white space
+			if i+2 < len(s) && s[i] == 'a' && s[i+1] == 't' &&
+				(s[i+2] == ' ' || (s[i+2] >= '\t' && s[i+2] <= '\r')) {
+				return true
+			}
+		case 'e', 'f':
+			for _, w := range triggerWords {
+				if len(s)-i >= len(w) && strings.EqualFold(s[i:i+len(w)], w) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
