@@ -88,3 +88,33 @@ func TestErrorDetector_BackwardCompatibility(t *testing.T) {
 		t.Error("ErrorDetector.IsError should not flag normal lines")
 	}
 }
+
+// "on" and "if" inside other words must not hide an error.
+func TestErrorDetector_ErrorsWithOnOrIfInText(t *testing.T) {
+	d := NewErrorDetector()
+	for _, line := range []string{
+		"Connection Error: refused",
+		"Uncaught Exception: TypeError: x is undefined",
+		"Compilation error in app.ts",
+		"JSON parse Error: bad token",
+		"unhandledRejection Error: x",
+		"Notification service error",
+		"TypeError: props.onError is not a function",
+		"Uncaught (in promise) TypeError: handleError is not defined",
+		"ValidationError: name is required",
+	} {
+		if !d.IsError(line) {
+			t.Errorf("expected IsError(%q) = true", line)
+		}
+	}
+	for _, line := range []string{
+		"if (error) return",
+		"if (!res.error) next()",
+		"registered on-error hook",
+		"handle errors in middleware",
+	} {
+		if d.IsError(line) {
+			t.Errorf("expected IsError(%q) = false", line)
+		}
+	}
+}

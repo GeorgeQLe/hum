@@ -16,6 +16,7 @@ var ErrorPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\bFailed\b`),
 	regexp.MustCompile(`(?i)\bFATAL\b`),
 	regexp.MustCompile(`\bTypeError\b|\bReferenceError\b|\bSyntaxError\b`),
+	namedErrorRe,
 	regexp.MustCompile(`at\s+\S+\s+\([^)]+:\d+:\d+\)`),
 	regexp.MustCompile(`^\s+at\s+`),
 }

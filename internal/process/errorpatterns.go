@@ -10,9 +10,16 @@ var ExclusionPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)Failed to find cached`),
 	regexp.MustCompile(`(?i)error.?free`),
 	regexp.MustCompile(`(?i)\bno\s+errors?\b`),
-	regexp.MustCompile(`(?i)(?:if|on|handle)\s*.*error`),
+	// Code that mentions errors: "if err.error", "onError", "handleError"
+	regexp.MustCompile(`(?i)\bif\b[\s(!]*(?:\w+\.)*error\b`),
+	regexp.MustCompile(`(?i)\b(?:on|handle)[ _-]?errors?\b`),
 	regexp.MustCompile(`(?i)warning:\s*.*deprecated`),
 }
+
+// namedErrorRe matches a line that starts with an error's type, such as
+// "TypeError: ..." or "Uncaught RangeError: ...". It is always an error, even
+// when its message contains an excluded phrase.
+var namedErrorRe = regexp.MustCompile(`^\s*(?:Uncaught\s+(?:\(in promise\)\s+)?)?(?:[A-Z]\w*)?(?:Error|Exception):\s*\S`)
 
 // ErrorDetector combines trigger patterns with exclusion patterns
 // to reduce false positives in error detection.
@@ -40,7 +47,7 @@ func (d *ErrorDetector) IsError(line string) bool {
 	// Check exclusions first — if any match, suppress
 	for _, ex := range d.exclusions {
 		if ex.MatchString(stripped) {
-			return false
+			return namedErrorRe.MatchString(stripped)
 		}
 	}
 
