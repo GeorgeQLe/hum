@@ -111,12 +111,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.quitting {
 			return m, nil
 		}
+		// Keep listening even when this change is ignored: the listener
+		// serves every app.
 		app := m.findApp(msg.appName)
 		if app == nil {
-			return m, nil
+			return m, m.listenForFileWatchEvents()
 		}
 		if m.procManager.GetStatus(msg.appName) != process.StatusRunning {
-			return m, nil
+			return m, m.listenForFileWatchEvents()
 		}
 		relPath, _ := filepath.Rel(m.projectRoot, msg.filePath)
 		if relPath == "" {
