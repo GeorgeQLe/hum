@@ -177,7 +177,7 @@ func (m *Model) getHints() string {
 		if m.searchMode.matchIdx >= 0 {
 			pos = m.searchMode.matchIdx + 1
 		}
-		return fmt.Sprintf("Enter/Esc: exit | n: next | N: prev | %d/%d matches", pos, count)
+		return fmt.Sprintf("Enter/Esc: exit | Down/Ctrl+N: next | Up/Ctrl+P: prev | %d/%d matches", pos, count)
 	}
 
 	// Check for errors on selected app
