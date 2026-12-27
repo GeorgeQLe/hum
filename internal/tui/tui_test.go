@@ -27,6 +27,12 @@ func testModel(apps ...config.App) Model {
 	}
 }
 
+func testModelWithWatch(name string) Model {
+	m := testModel(config.App{Name: name, Dir: ".", Command: "true"})
+	m.fileWatchManager = process.NewFileWatchManager()
+	return m
+}
+
 // allSystemLogs returns all log lines joined by newline.
 func allSystemLogs(m *Model) string {
 	buf := m.procManager.GetLogBuffer("humrun")
