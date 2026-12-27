@@ -24,3 +24,9 @@ func isRune(msg tea.KeyMsg, r rune) bool {
 	runes := msg.Runes
 	return len(runes) == 1 && runes[0] == r
 }
+
+// isText reports whether the key types text. Bubble Tea reports the space bar
+// as its own key type.
+func isText(msg tea.KeyMsg) bool {
+	return msg.Type == tea.KeyRunes || msg.Type == tea.KeySpace
+}

@@ -285,7 +285,7 @@ func (m Model) handleCommandKeypress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 
 	// Regular character input
-	if msg.Type == tea.KeyRunes {
+	if isText(msg) {
 		m.tabMatches = nil
 		ch := string(msg.Runes)
 		m.cmdInput = m.cmdInput[:m.cmdCursor] + ch + m.cmdInput[m.cmdCursor:]
@@ -328,7 +328,7 @@ func (m Model) handleSearchKeypress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 
 	// Regular character → add to search pattern
-	if msg.Type == tea.KeyRunes {
+	if isText(msg) {
 		m.searchMode.pattern += string(msg.Runes)
 		logBuf := m.procManager.GetLogBuffer(m.getSelectedBufName())
 		m.searchMode.updateMatches(logBuf)

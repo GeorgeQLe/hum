@@ -84,7 +84,7 @@ func (m Model) handleQuestionKeypress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 
 	// Regular character input
-	if msg.Type == tea.KeyRunes {
+	if isText(msg) {
 		ch := string(msg.Runes)
 		q.Input = q.Input[:q.Cursor] + ch + q.Input[q.Cursor:]
 		q.Cursor += len(ch)
