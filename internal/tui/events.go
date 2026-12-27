@@ -7,7 +7,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 func (m *Model) processEvent(evt process.ProcessEvent) tea.Cmd {

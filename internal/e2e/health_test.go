@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/georgele/hum/internal/health"
+	"github.com/GeorgeQLe/hum/internal/health"
 )
 
 func TestHealthCheckTransition(t *testing.T) {

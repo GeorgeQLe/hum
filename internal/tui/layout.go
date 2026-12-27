@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/georgele/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/config"
 )
 
 func (m *Model) recalcLayout() {

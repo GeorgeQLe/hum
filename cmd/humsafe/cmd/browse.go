@@ -6,10 +6,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
 
-	"github.com/georgele/hum/internal/vault"
-	"github.com/georgele/hum/internal/vault/audit"
+	"github.com/GeorgeQLe/hum/internal/vault"
+	"github.com/GeorgeQLe/hum/internal/vault/audit"
 
-	humsafetui "github.com/georgele/hum/internal/humsafe-tui"
+	humsafetui "github.com/GeorgeQLe/hum/internal/humsafe-tui"
 )
 
 func BrowseCmd() *cobra.Command {

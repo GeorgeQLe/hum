@@ -12,11 +12,11 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
 
-	"github.com/georgele/hum/internal/api"
-	"github.com/georgele/hum/internal/config"
-	"github.com/georgele/hum/internal/ipc"
-	"github.com/georgele/hum/internal/tui"
-	"github.com/georgele/hum/internal/xdg"
+	"github.com/GeorgeQLe/hum/internal/api"
+	"github.com/GeorgeQLe/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/ipc"
+	"github.com/GeorgeQLe/hum/internal/tui"
+	"github.com/GeorgeQLe/hum/internal/xdg"
 )
 
 func newRootCmd() *cobra.Command {

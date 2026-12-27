@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/georgele/hum/internal/config"
-	"github.com/georgele/hum/internal/panicutil"
+	"github.com/GeorgeQLe/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/panicutil"
 )
 
 const (

@@ -9,10 +9,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/georgele/hum/internal/api"
-	"github.com/georgele/hum/internal/config"
-	"github.com/georgele/hum/internal/process"
-	"github.com/georgele/hum/internal/state"
+	"github.com/GeorgeQLe/hum/internal/api"
+	"github.com/GeorgeQLe/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/state"
 )
 
 func (m Model) handleQuit() (tea.Model, tea.Cmd) {

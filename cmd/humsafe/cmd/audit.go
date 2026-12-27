@@ -5,8 +5,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/georgele/hum/internal/vault"
-	"github.com/georgele/hum/internal/vault/audit"
+	"github.com/GeorgeQLe/hum/internal/vault"
+	"github.com/GeorgeQLe/hum/internal/vault/audit"
 	"github.com/spf13/cobra"
 )
 

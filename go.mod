@@ -1,4 +1,4 @@
-module github.com/georgele/hum
+module github.com/GeorgeQLe/hum
 
 go 1.24.0
 

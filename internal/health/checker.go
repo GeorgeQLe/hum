@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/georgele/hum/internal/panicutil"
+	"github.com/GeorgeQLe/hum/internal/panicutil"
 )
 
 // Status represents the health status of an app.

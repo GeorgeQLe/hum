@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/georgele/hum/internal/api"
-	"github.com/georgele/hum/internal/health"
-	"github.com/georgele/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/api"
+	"github.com/GeorgeQLe/hum/internal/health"
+	"github.com/GeorgeQLe/hum/internal/process"
 )
 
 // TestEnv provides an isolated test environment with a process manager.

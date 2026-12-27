@@ -6,12 +6,12 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/georgele/hum/internal/api"
-	"github.com/georgele/hum/internal/config"
-	"github.com/georgele/hum/internal/health"
-	"github.com/georgele/hum/internal/ipc"
-	"github.com/georgele/hum/internal/process"
-	"github.com/georgele/hum/internal/vault"
+	"github.com/GeorgeQLe/hum/internal/api"
+	"github.com/GeorgeQLe/hum/internal/config"
+	"github.com/GeorgeQLe/hum/internal/health"
+	"github.com/GeorgeQLe/hum/internal/ipc"
+	"github.com/GeorgeQLe/hum/internal/process"
+	"github.com/GeorgeQLe/hum/internal/vault"
 )
 
 // appsSnapshotStore provides thread-safe read access to the apps list.

@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/georgele/hum/cmd/humsafe/cmd"
+	"github.com/GeorgeQLe/hum/cmd/humsafe/cmd"
 )
 
 func main() {

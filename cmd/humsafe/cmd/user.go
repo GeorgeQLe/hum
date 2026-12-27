@@ -11,8 +11,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/georgele/hum/internal/vault"
-	"github.com/georgele/hum/internal/vault/sharing"
+	"github.com/GeorgeQLe/hum/internal/vault"
+	"github.com/GeorgeQLe/hum/internal/vault/sharing"
 )
 
 // validateEmail checks that the input is a valid email address and safe to use

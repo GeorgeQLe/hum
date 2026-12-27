@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/georgele/hum/internal/server"
+	"github.com/GeorgeQLe/hum/internal/server"
 	"github.com/spf13/cobra"
 )
 

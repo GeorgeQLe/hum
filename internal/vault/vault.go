@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/georgele/hum/internal/vault/crypto"
+	"github.com/GeorgeQLe/hum/internal/vault/crypto"
 )
 
 // atomicWriteFile writes data to a file atomically by writing to a temp file
