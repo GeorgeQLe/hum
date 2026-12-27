@@ -338,17 +338,15 @@ func (m Model) Init() tea.Cmd {
 	// Start file watch event listener
 	cmds = append(cmds, m.listenForFileWatchEvents())
 
-	// Cleanup orphaned processes from previous crash
-	cmds = append(cmds, m.cleanupOrphansCmd())
-
+	startCmd := m.autoStartCmd() // Apps with autoStart: true (independent of --start-all and --restore)
 	if m.startAll {
-		cmds = append(cmds, m.startAllCmd())
+		startCmd = m.startAllCmd()
 	} else if m.restore {
-		cmds = append(cmds, m.restoreSessionCmd())
-	} else {
-		// Auto-start apps with autoStart: true (independent of --start-all and --restore)
-		cmds = append(cmds, m.autoStartCmd())
+		startCmd = m.restoreSessionCmd()
 	}
+	// First clean up processes left by a previous crash. They can hold the
+	// ports, and starting apps overwrites the file that lists them.
+	cmds = append(cmds, tea.Sequence(m.cleanupOrphansCmd(), startCmd))
 
 	return tea.Batch(cmds...)
 }
