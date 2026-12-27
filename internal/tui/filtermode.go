@@ -52,7 +52,7 @@ func (m Model) handleFilterKeypress(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	if msg.Type == tea.KeyRunes {
+	if isText(msg) {
 		m.filterMode.pattern += string(msg.Runes)
 		m.filterMode.compile()
 		return m, nil
