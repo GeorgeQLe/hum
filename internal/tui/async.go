@@ -367,8 +367,9 @@ func (m *Model) updatePIDFile() {
 		pid := m.procManager.PID(app.Name)
 		if pid > 0 {
 			entries = append(entries, api.PIDEntry{
-				AppName: app.Name,
-				PID:     pid,
+				AppName:   app.Name,
+				PID:       pid,
+				StartedAt: m.procManager.StartedAt(app.Name),
 			})
 		}
 	}

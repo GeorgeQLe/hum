@@ -486,6 +486,17 @@ func (m *Manager) PID(name string) int {
 	return e.Cmd.Process.Pid
 }
 
+// StartedAt returns when the current process was started, or the zero time.
+func (m *Manager) StartedAt(name string) time.Time {
+	e := m.GetEntry(name)
+	if e == nil {
+		return time.Time{}
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.StartedAt
+}
+
 // Uptime returns the duration since the process was started.
 func (m *Manager) Uptime(name string) time.Duration {
 	m.mu.Lock()
