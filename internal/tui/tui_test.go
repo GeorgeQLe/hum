@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"net"
 	"os"
 	"strings"
 	"testing"
@@ -910,4 +911,36 @@ func TestModeTransitions(t *testing.T) {
 			t.Error("expected scanMode to be cleared after escape")
 		}
 	})
+}
+
+func TestStartupChecksConfiguredPorts(t *testing.T) {
+	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	port := listener.Addr().(*net.TCPAddr).Port
+	for _, auto := range []bool{false, true} {
+		t.Run(map[bool]string{false: "all", true: "automatic"}[auto], func(t *testing.T) {
+			dir := t.TempDir()
+			blocked := config.App{Name: "busy", Dir: dir, Command: "true", Ports: []int{port}, AutoStart: true}
+			manual := config.App{Name: "manual", Dir: dir, Command: "true", Ports: []int{port}}
+			m := testModel(manual, blocked)
+			defer m.procManager.StopAll()
+			cmd := m.startAllCmd()
+			want := manual.Name
+			if auto {
+				cmd = m.autoStartCmd()
+				want = blocked.Name
+			}
+			msg := cmd()
+			conflict, ok := msg.(portConflictMsg)
+			if !ok || conflict.appName != want || len(conflict.conflicts) != 1 || conflict.conflicts[0].port != port {
+				t.Fatalf("expected conflict on %s:%d, got %#v", want, port, msg)
+			}
+			if m.procManager.GetStatus(blocked.Name) == process.StatusRunning {
+				t.Error("app with a conflicting port was started")
+			}
+		})
+	}
 }

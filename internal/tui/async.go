@@ -233,19 +233,7 @@ func (m *Model) findApp(name string) *config.App {
 }
 
 func (m Model) startAllCmd() tea.Cmd {
-	pm := m.procManager
-	apps := make([]config.App, len(m.apps))
-	copy(apps, m.apps)
-	return func() tea.Msg {
-		sorted, err := config.TopologicalSort(apps)
-		if err != nil {
-			sorted = apps
-		}
-		for _, app := range sorted {
-			pm.Start(app.Name, app.Command, app.Dir, pm.ResolveEnv(app.Env, app.VaultEnv))
-		}
-		return commandDoneMsg{}
-	}
+	return m.executeAsync("start", "all")
 }
 
 func (m Model) restoreSessionCmd() tea.Cmd {
@@ -332,32 +320,19 @@ func (m Model) cleanupOrphansCmd() tea.Cmd {
 }
 
 func (m Model) autoStartCmd() tea.Cmd {
-	pm := m.procManager
-	apps := make([]config.App, len(m.apps))
-	copy(apps, m.apps)
-	return func() tea.Msg {
-		var toStart []config.App
-		for _, app := range apps {
-			if app.AutoStart {
-				toStart = append(toStart, app)
-			}
+	// Filter on a copy so startup shares the interactive port checks without
+	// changing the visible app list or starting manual entries.
+	var selected []config.App
+	for _, app := range m.apps {
+		if app.AutoStart {
+			selected = append(selected, app)
 		}
-		if len(toStart) == 0 {
-			return commandDoneMsg{}
-		}
-
-		// Sort by dependencies
-		sorted, err := config.TopologicalSort(toStart)
-		if err != nil {
-			sorted = toStart
-		}
-
-		for _, app := range sorted {
-			pm.Start(app.Name, app.Command, app.Dir, pm.ResolveEnv(app.Env, app.VaultEnv))
-		}
-		pm.GetLogBuffer(systemName).Append(fmt.Sprintf("Auto-started %d app(s).", len(sorted)), false)
-		return commandDoneMsg{}
 	}
+	if len(selected) == 0 {
+		return func() tea.Msg { return commandDoneMsg{} }
+	}
+	m.apps = selected
+	return m.startAllCmd()
 }
 
 // updatePIDFile writes current managed process PIDs to ~/.humrun/pids.json.
